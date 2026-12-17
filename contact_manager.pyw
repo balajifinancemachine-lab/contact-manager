@@ -4,7 +4,7 @@ VCF & CSV Intelligent Contact Manager Pro - All-Inclusive Standalone Edition
 =============================================================================
 Features:
 - 100% Self-Contained, Standalone & Self-Healing:
-  * Automatic dependency detection and silent auto-installation (PySide6, openpyxl).
+  * Automatic dependency detection and silent auto-installation (PyQt6, openpyxl).
   * Auto-initialization of imports/ and exports/ directories.
   * Resilient multi-encoding reader (UTF-8, UTF-8-SIG, CP1252, Latin-1 with replacement).
   * Safe crash reporting with automated diagnostic crash_log.txt capture.
@@ -53,7 +53,7 @@ from datetime import datetime
 # =============================================================================
 
 REQUIRED_PACKAGES = {
-    "PySide6": "PySide6>=6.5.0",
+    "PyQt6": "PyQt6>=6.5.0",
     "openpyxl": "openpyxl>=3.1.0"
 }
 
@@ -118,9 +118,9 @@ def auto_heal_dependencies():
 # Run self-healing check before importing GUI components
 auto_heal_dependencies()
 
-from PySide6.QtCore import QThread, Signal, Qt, QSize
-from PySide6.QtGui import QFont, QColor, QIcon, QPainter, QBrush, QPen, QLinearGradient
-from PySide6.QtWidgets import (
+from PyQt6.QtCore import QThread, pyqtSignal, Qt, QSize
+from PyQt6.QtGui import QFont, QColor, QIcon, QPainter, QBrush, QPen, QLinearGradient
+from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
     QPushButton, QLabel, QLineEdit, QFileDialog, QCheckBox,
     QProgressBar, QTableWidget, QTableWidgetItem, QHeaderView, QMessageBox,
@@ -901,9 +901,9 @@ def merge_and_resolve_contacts(records_by_number):
 # =============================================================================
 
 class ScanWorker(QThread):
-    progress = Signal(int, str)
-    finished = Signal(object)
-    failed = Signal(str)
+    progress = pyqtSignal(int, str)
+    finished = pyqtSignal(object)
+    failed = pyqtSignal(str)
 
     def __init__(self, folder=None, recursive=True, include_csv=True):
         super().__init__()
@@ -1376,23 +1376,23 @@ class MainWindow(QMainWindow):
 
         tab_v.addLayout(filter_bar)
 
-        splitter = QSplitter(Qt.Horizontal)
+        splitter = QSplitter(Qt.Orientation.Horizontal)
 
         # Table
         self.table = QTableWidget(0, 8)
         self.table.setHorizontalHeaderLabels([
             "#", "Final Name", "Phone Number", "Prefix", "Core Name", "Suffix", "Sources", "Newest Date"
         ])
-        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
-        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
-        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Interactive)
-        self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.Interactive)
-        self.table.horizontalHeader().setSectionResizeMode(4, QHeaderView.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(5, QHeaderView.Interactive)
-        self.table.horizontalHeader().setSectionResizeMode(6, QHeaderView.ResizeToContents)
-        self.table.horizontalHeader().setSectionResizeMode(7, QHeaderView.Interactive)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Interactive)
+        self.table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Interactive)
+        self.table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
+        self.table.horizontalHeader().setSectionResizeMode(5, QHeaderView.ResizeMode.Interactive)
+        self.table.horizontalHeader().setSectionResizeMode(6, QHeaderView.ResizeMode.ResizeToContents)
+        self.table.horizontalHeader().setSectionResizeMode(7, QHeaderView.ResizeMode.Interactive)
         self.table.setColumnWidth(2, 180)
         self.table.setColumnWidth(3, 80)
         self.table.setColumnWidth(5, 140)
@@ -1418,7 +1418,7 @@ class MainWindow(QMainWindow):
         insp_header = QHBoxLayout()
         self.avatar_lbl = QLabel("ID")
         self.avatar_lbl.setFixedSize(54, 54)
-        self.avatar_lbl.setAlignment(Qt.AlignCenter)
+        self.avatar_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.avatar_lbl.setStyleSheet("""
             background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #2563eb, stop:1 #06b6d4);
             color: #ffffff;
@@ -1480,13 +1480,13 @@ class MainWindow(QMainWindow):
         tab_dup_v.setContentsMargins(10, 10, 10, 10)
         self.dup_table = QTableWidget(0, 5)
         self.dup_table.setHorizontalHeaderLabels(["Phone Number", "Final Name", "Sources Count", "Newest Date", "All Associated Names"])
-        self.dup_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
-        self.dup_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Interactive)
-        self.dup_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeToContents)
-        self.dup_table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeToContents)
-        self.dup_table.horizontalHeader().setSectionResizeMode(4, QHeaderView.Stretch)
+        self.dup_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        self.dup_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Interactive)
+        self.dup_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        self.dup_table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+        self.dup_table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
         self.dup_table.setColumnWidth(1, 250)
-        self.dup_table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.dup_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         tab_dup_v.addWidget(self.dup_table)
         self.tabs.addTab(self.tab_dups, "Number Duplicates Audit")
 
@@ -1496,7 +1496,7 @@ class MainWindow(QMainWindow):
         tab_f_v.setContentsMargins(10, 10, 10, 10)
         self.field_table = QTableWidget(0, 2)
         self.field_table.setHorizontalHeaderLabels(["VCF Property", "Total Occurrences"])
-        self.field_table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.field_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         tab_f_v.addWidget(self.field_table)
         self.tabs.addTab(self.tab_fields, "Discovered Fields")
 
@@ -1672,16 +1672,16 @@ class MainWindow(QMainWindow):
 
         for row, c in enumerate(filtered):
             item_idx = QTableWidgetItem(str(row + 1))
-            item_idx.setTextAlignment(Qt.AlignCenter)
+            item_idx.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             self.table.setItem(row, 0, item_idx)
 
             item_name = QTableWidgetItem(c["name"])
-            item_name.setFont(QFont("Segoe UI", 10, QFont.Bold))
+            item_name.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
             self.table.setItem(row, 1, item_name)
 
             item_num = QTableWidgetItem(format_indian_number(c["number"]))
             item_num.setForeground(QColor("#34d399"))
-            item_num.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+            item_num.setTextAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
             self.table.setItem(row, 2, item_num)
 
             item_pref = QTableWidgetItem(c["prefix"])
@@ -1698,11 +1698,11 @@ class MainWindow(QMainWindow):
             self.table.setItem(row, 5, item_suf)
 
             item_src = QTableWidgetItem(str(c["source_count"]))
-            item_src.setTextAlignment(Qt.AlignCenter)
+            item_src.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             self.table.setItem(row, 6, item_src)
 
             item_date = QTableWidgetItem(c["newest_date"])
-            item_date.setTextAlignment(Qt.AlignCenter)
+            item_date.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
             self.table.setItem(row, 7, item_date)
 
         if filtered:
