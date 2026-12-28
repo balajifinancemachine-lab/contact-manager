@@ -13,7 +13,6 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/app"
 	"fyne.io/fyne/v2/container"
-	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 )
 
@@ -35,7 +34,7 @@ func ctGet(u string) string {
 func runAppFyneGUI(apiURL string) {
 	a := app.NewWithID("com.jmd.contacts")
 	isDark := true
-	a.Settings().SetTheme(theme.DarkTheme())
+	a.Settings().SetTheme(htmlLikeTheme{dark: true})
 	w := a.NewWindow(appTitle + " — Native Go (Fyne)")
 	w.Resize(fyne.NewSize(1080, 720))
 
@@ -44,10 +43,10 @@ func runAppFyneGUI(apiURL string) {
 	themeBtn.OnTapped = func() {
 		isDark = !isDark
 		if isDark {
-			a.Settings().SetTheme(theme.DarkTheme())
+			a.Settings().SetTheme(htmlLikeTheme{dark: true})
 			themeBtn.SetText("Light Theme")
 		} else {
-			a.Settings().SetTheme(theme.LightTheme())
+			a.Settings().SetTheme(htmlLikeTheme{dark: false})
 			themeBtn.SetText("Dark Theme")
 		}
 	}
@@ -85,7 +84,7 @@ func runAppFyneGUI(apiURL string) {
 		container.NewTabItem("Contacts Dedupe", dedupeTab),
 		container.NewTabItem("Info & Source", srcTab),
 	)
-	tabs.SetTabLocation(container.TabLocationLeading)
+	tabs.SetTabLocation(container.TabLocationTop)
 	w.SetContent(container.NewBorder(header, nil, nil, nil, tabs))
 	w.ShowAndRun()
 }
