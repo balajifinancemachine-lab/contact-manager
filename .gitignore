@@ -28,3 +28,7 @@ crash_log.txt
 Thumbs.db
 .vscode/
 .idea/
+
+target/
+*.exe
+*.lnk
