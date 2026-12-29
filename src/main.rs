@@ -110,12 +110,17 @@ fn parse_vcf(text: &str) -> Vec<Contact> {
             flush(&mut out, &mut name, &mut phones);
             in_card = false;
         } else if let Some((key, val)) = l.split_once(':') {
-            let k_head = key.split(';').next().unwrap_or(key).trim().to_ascii_uppercase();
+            let k_head_raw = key.split(';').next().unwrap_or(key).trim().to_ascii_uppercase();
+            let k_head = k_head_raw.rsplit_once('.').map(|(_, t)| t).unwrap_or(&k_head_raw);
             let v = val.trim();
-            if k_head == "FN" && !v.is_empty() {
+            if in_card && k_head == "FN" && !v.is_empty() {
                 name = v.to_string();
-            } else if k_head == "TEL" && !v.is_empty() {
-                let cleaned = v.strip_prefix("tel:").or_else(|| v.strip_prefix("TEL:")).unwrap_or(v).trim();
+            } else if in_card && k_head == "TEL" && !v.is_empty() {
+                let cleaned = if v.len() >= 4 && v[..4].eq_ignore_ascii_case("tel:") {
+                    v[4..].trim()
+                } else {
+                    v
+                };
                 if !cleaned.is_empty() {
                     phones.push(cleaned.to_string());
                 }
@@ -165,13 +170,35 @@ fn find_first_vcf(root: &Path) -> Option<PathBuf> {
     None
 }
 
+fn is_plain_phone_literal(s: &str) -> bool {
+    let t = s.trim();
+    t.starts_with('+')
+        && t.len() >= 7
+        && t.len() <= 20
+        && t[1..]
+            .chars()
+            .all(|c| c.is_ascii_digit() || matches!(c, ' ' | '-' | '(' | ')'))
+}
+
 fn csv_safe_cell(s: &str) -> String {
-    if let Some(ch) = s.chars().next() {
-        if matches!(ch, '=' | '@' | '\t' | '\r') {
-            return format!("'{s}");
-        }
+    if is_plain_phone_literal(s) {
+        return s.to_string();
     }
-    s.to_string()
+    let trimmed = s.trim_start();
+    if trimmed
+        .chars()
+        .next()
+        .is_some_and(|ch| matches!(ch, '=' | '+' | '-' | '@' | '\t' | '\r' | '\n'))
+        || s.starts_with(['\t', '\r', '\n'])
+    {
+        format!("'{s}")
+    } else {
+        s.to_string()
+    }
+}
+
+fn vcard_clean_value(s: &str) -> String {
+    s.replace(['\r', '\n'], " ").trim().to_string()
 }
 
 #[derive(PartialEq)]
@@ -267,9 +294,12 @@ impl ContactsApp {
         thread::spawn(move || {
             let mut s = String::new();
             for c in &list {
-                s.push_str(&format!("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:{}\r\n", c.name));
+                s.push_str(&format!(
+                    "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:{}\r\n",
+                    vcard_clean_value(&c.name)
+                ));
                 if !c.phone.is_empty() {
-                    s.push_str(&format!("TEL:{}\r\n", c.phone));
+                    s.push_str(&format!("TEL:{}\r\n", vcard_clean_value(&c.phone)));
                 }
                 s.push_str("END:VCARD\r\n");
             }
@@ -306,7 +336,7 @@ impl ContactsApp {
                         wtr.write_record([
                             csv_safe_cell(&c.name),
                             csv_safe_cell(&c.phone),
-                            c.norm_phone.clone(),
+                            csv_safe_cell(&c.norm_phone),
                         ])?;
                     }
                     wtr.flush().map_err(Into::into)
